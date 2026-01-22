@@ -58,6 +58,43 @@
                 </div>
             </section>
 
+            <!-- Performance Settings -->
+            <section class="settings-section">
+                <h3>Performance</h3>
+
+                <div class="control-group">
+                    <label>Physics Update: <span id="physics-skip-value">1</span></label>
+                    <input type="range" id="physics-skip" min="1" max="4" value="1" step="1">
+                    <small style="color: rgba(255,255,255,0.5); font-size: 11px;">Update every Nth frame (1=every
+                        frame)</small>
+                </div>
+
+                <div class="control-group">
+                    <label>Max Neighbors: <span id="max-neighbors-value">20</span></label>
+                    <input type="range" id="max-neighbors" min="5" max="50" value="20" step="5">
+                </div>
+
+                <div class="control-group checkbox">
+                    <input type="checkbox" id="disable-separation">
+                    <label for="disable-separation">Disable Separation (faster)</label>
+                </div>
+
+                <div class="control-group checkbox">
+                    <input type="checkbox" id="disable-mouse">
+                    <label for="disable-mouse">Disable Mouse Interaction</label>
+                </div>
+
+                <div class="control-group checkbox">
+                    <input type="checkbox" id="disable-click">
+                    <label for="disable-click">Disable Click Effects</label>
+                </div>
+
+                <div class="control-group checkbox">
+                    <input type="checkbox" id="batch-render" checked>
+                    <label for="batch-render">Batch Rendering (faster)</label>
+                </div>
+            </section>
+
             <!-- Mode Selection -->
             <section class="settings-section">
                 <h3>Visual Mode</h3>

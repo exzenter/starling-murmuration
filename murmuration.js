@@ -68,7 +68,15 @@ const config = {
     centerPull: 0,
     antiClump: 0.5,
     borderDensity: 15,
-    allowOffscreen: true
+    allowOffscreen: true,
+
+    // Performance
+    physicsSkip: 1,        // Update physics every N frames
+    maxNeighbors: 20,      // Limit neighbors checked per bird
+    disableSeparation: false,
+    disableMouse: false,
+    disableClick: false,
+    batchRender: true      // Use batched path rendering
 };
 
 // Color themes
@@ -204,7 +212,10 @@ class Bird {
 
     // Apply flocking behaviors
     flock(neighbors) {
-        const separation = this.separate(neighbors).mult(config.separation);
+        let separation = new Vector();
+        if (!config.disableSeparation) {
+            separation = this.separate(neighbors).mult(config.separation);
+        }
         const alignment = this.align(neighbors).mult(config.alignment);
         const cohesion = this.cohere(neighbors).mult(config.cohesion);
 
@@ -605,8 +616,10 @@ function getNeighbors(bird) {
     const neighbors = [];
     const cellX = Math.floor(bird.position.x / gridCellSize);
     const cellY = Math.floor(bird.position.y / gridCellSize);
+    const maxN = config.maxNeighbors;
 
     // Check surrounding cells
+    outerLoop:
     for (let dx = -1; dx <= 1; dx++) {
         for (let dy = -1; dy <= 1; dy++) {
             const key = `${cellX + dx},${cellY + dy}`;
@@ -618,6 +631,7 @@ function getNeighbors(bird) {
                         const d = Vector.dist(bird.position, other.position);
                         if (d < config.perception) {
                             neighbors.push(other);
+                            if (neighbors.length >= maxN) break outerLoop;
                         }
                     }
                 }
@@ -782,21 +796,41 @@ function animate() {
         }
     }
 
-    // Update all birds
+    // Update all birds (with physics skip for performance)
+    const doPhysics = (time % config.physicsSkip === 0);
+
+    if (doPhysics) {
+        for (const bird of birds) {
+            const neighbors = getNeighbors(bird);
+            bird.flock(neighbors);
+            bird.applyModeBehavior();
+            if (!config.disableMouse) bird.applyMouseInteraction();
+            if (!config.disableClick) bird.applyClickEffects();
+            bird.boundaries();
+            bird.applyAntiClumping(borderBirdCount);
+        }
+    }
+
+    // Always update position
     for (const bird of birds) {
-        const neighbors = getNeighbors(bird);
-        bird.flock(neighbors);
-        bird.applyModeBehavior();
-        bird.applyMouseInteraction();
-        bird.applyClickEffects();
-        bird.boundaries();
-        bird.applyAntiClumping(borderBirdCount);
         bird.update();
     }
 
-    // Render all birds
-    for (const bird of birds) {
-        bird.render();
+    // Render all birds (with batch rendering option)
+    if (config.batchRender && config.renderMode === 'simplified' && config.visualMode !== 'abstract') {
+        // Batch render all dots in one path
+        const theme = themes[config.theme];
+        ctx.fillStyle = theme.bird;
+        ctx.beginPath();
+        for (const bird of birds) {
+            ctx.moveTo(bird.position.x + 2, bird.position.y);
+            ctx.arc(bird.position.x, bird.position.y, 2, 0, Math.PI * 2);
+        }
+        ctx.fill();
+    } else {
+        for (const bird of birds) {
+            bird.render();
+        }
     }
 
     // Draw predator on top
@@ -858,6 +892,22 @@ function setupControls() {
     document.getElementById('visual-mode').addEventListener('change', (e) => {
         config.visualMode = e.target.value;
         updateModeSettings();
+    });
+
+    // Performance settings
+    setupSlider('physics-skip', 'physicsSkip');
+    setupSlider('max-neighbors', 'maxNeighbors');
+    document.getElementById('disable-separation').addEventListener('change', (e) => {
+        config.disableSeparation = e.target.checked;
+    });
+    document.getElementById('disable-mouse').addEventListener('change', (e) => {
+        config.disableMouse = e.target.checked;
+    });
+    document.getElementById('disable-click').addEventListener('change', (e) => {
+        config.disableClick = e.target.checked;
+    });
+    document.getElementById('batch-render').addEventListener('change', (e) => {
+        config.batchRender = e.target.checked;
     });
 
     // Flocking parameters
@@ -977,6 +1027,12 @@ function resetToDefaults() {
     config.antiClump = 0.5;
     config.borderDensity = 15;
     config.allowOffscreen = true;
+    config.physicsSkip = 1;
+    config.maxNeighbors = 20;
+    config.disableSeparation = false;
+    config.disableMouse = false;
+    config.disableClick = false;
+    config.batchRender = true;
 
     // Update UI
     document.getElementById('bird-count').value = config.birdCount;
@@ -1017,6 +1073,14 @@ function resetToDefaults() {
     resetSlider('anti-clump', config.antiClump);
     resetSlider('border-density', config.borderDensity);
     document.getElementById('allow-offscreen').checked = config.allowOffscreen;
+
+    // Reset performance settings
+    resetSlider('physics-skip', config.physicsSkip);
+    resetSlider('max-neighbors', config.maxNeighbors);
+    document.getElementById('disable-separation').checked = config.disableSeparation;
+    document.getElementById('disable-mouse').checked = config.disableMouse;
+    document.getElementById('disable-click').checked = config.disableClick;
+    document.getElementById('batch-render').checked = config.batchRender;
 
     document.getElementById('mouse-behavior').value = config.mouseBehavior;
 
