@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starling Murmuration</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <canvas id="canvas"></canvas>
+
+    <!-- FPS Counter -->
+    <div id="fps-counter">0 FPS</div>
+
+    <!-- Settings Panel -->
+    <div id="settings-panel" class="settings-panel">
+        <button id="toggle-panel" class="toggle-btn">
+            <span class="toggle-icon">⚙️</span>
+        </button>
+
+        <div class="panel-content">
+            <h2>Murmuration Settings</h2>
+
+            <!-- General Settings -->
+            <section class="settings-section">
+                <h3>General</h3>
+
+                <div class="control-group">
+                    <label>Bird Count: <span id="bird-count-value">500</span></label>
+                    <input type="range" id="bird-count" min="50" max="5000" value="500" step="50">
+                </div>
+
+                <div class="control-group">
+                    <label>Rendering Mode</label>
+                    <select id="render-mode">
+                        <option value="detailed">Detailed (Triangles)</option>
+                        <option value="simplified">Simplified (Dots)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>Color Theme</label>
+                    <select id="theme">
+                        <option value="dusk">Dusk</option>
+                        <option value="sunset">Sunset</option>
+                        <option value="night">Night</option>
+                        <option value="neon">Neon</option>
+                        <option value="minimal">Minimal</option>
+                    </select>
+                </div>
+
+                <div class="control-group checkbox">
+                    <input type="checkbox" id="show-fps" checked>
+                    <label for="show-fps">Show FPS</label>
+                </div>
+            </section>
+
+            <!-- Mode Selection -->
+            <section class="settings-section">
+                <h3>Visual Mode</h3>
+
+                <div class="control-group">
+                    <select id="visual-mode">
+                        <option value="classic">Classic Murmuration</option>
+                        <option value="predator">Predator Mode</option>
+                        <option value="tornado">Tornado / Vortex</option>
+                        <option value="pulse">Pulse / Heartbeat</option>
+                        <option value="abstract">Abstract / Artistic</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Flocking Parameters -->
+            <section class="settings-section">
+                <h3>Flocking Behavior</h3>
+
+                <div class="control-group">
+                    <label>Separation: <span id="separation-value">1.5</span></label>
+                    <input type="range" id="separation" min="0" max="5" value="1.5" step="0.1">
+                </div>
+
+                <div class="control-group">
+                    <label>Alignment: <span id="alignment-value">1.0</span></label>
+                    <input type="range" id="alignment" min="0" max="5" value="1.0" step="0.1">
+                </div>
+
+                <div class="control-group">
+                    <label>Cohesion: <span id="cohesion-value">1.0</span></label>
+                    <input type="range" id="cohesion" min="0" max="5" value="1.0" step="0.1">
+                </div>
+
+                <div class="control-group">
+                    <label>Perception Radius: <span id="perception-value">50</span></label>
+                    <input type="range" id="perception" min="20" max="150" value="50" step="5">
+                </div>
+
+                <div class="control-group">
+                    <label>Max Speed: <span id="max-speed-value">4</span></label>
+                    <input type="range" id="max-speed" min="1" max="10" value="4" step="0.5">
+                </div>
+
+                <div class="control-group">
+                    <label>Max Force: <span id="max-force-value">0.2</span></label>
+                    <input type="range" id="max-force" min="0.05" max="1" value="0.2" step="0.05">
+                </div>
+            </section>
+
+            <!-- Interaction Settings -->
+            <section class="settings-section">
+                <h3>Interaction</h3>
+
+                <div class="control-group">
+                    <label>Mouse Behavior</label>
+                    <select id="mouse-behavior">
+                        <option value="none">None</option>
+                        <option value="attract">Attract</option>
+                        <option value="repel" selected>Repel</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>Mouse Radius: <span id="mouse-radius-value">100</span></label>
+                    <input type="range" id="mouse-radius" min="30" max="300" value="100" step="10">
+                </div>
+
+                <div class="control-group">
+                    <label>Mouse Strength: <span id="mouse-strength-value">2</span></label>
+                    <input type="range" id="mouse-strength" min="0.5" max="5" value="2" step="0.25">
+                </div>
+
+                <div class="control-group">
+                    <label>Click Effect Strength: <span id="click-strength-value">5</span></label>
+                    <input type="range" id="click-strength" min="1" max="15" value="5" step="0.5">
+                </div>
+            </section>
+
+            <!-- Border Behavior Settings -->
+            <section class="settings-section">
+                <h3>Border Behavior</h3>
+
+                <div class="control-group">
+                    <label>Border Mode</label>
+                    <select id="border-mode">
+                        <option value="soft">Soft (Gradual Turn)</option>
+                        <option value="hard">Hard (Bounce Back)</option>
+                        <option value="wrap">Wrap (Teleport)</option>
+                        <option value="none">None (Free Flight)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>Border Margin: <span id="border-margin-value">100</span>px</label>
+                    <input type="range" id="border-margin" min="20" max="300" value="100" step="10">
+                </div>
+
+                <div class="control-group">
+                    <label>Turn Force: <span id="turn-force-value">0.5</span></label>
+                    <input type="range" id="turn-force" min="0.1" max="3" value="0.5" step="0.1">
+                </div>
+
+                <div class="control-group">
+                    <label>Center Pull: <span id="center-pull-value">0</span></label>
+                    <input type="range" id="center-pull" min="0" max="1" value="0" step="0.05">
+                </div>
+
+                <div class="control-group">
+                    <label>Anti-Clump Strength: <span id="anti-clump-value">0.5</span></label>
+                    <input type="range" id="anti-clump" min="0" max="2" value="0.5" step="0.1">
+                </div>
+
+                <div class="control-group">
+                    <label>Border Density Limit: <span id="border-density-value">15</span></label>
+                    <input type="range" id="border-density" min="5" max="50" value="15" step="1">
+                </div>
+
+                <div class="control-group checkbox">
+                    <input type="checkbox" id="allow-offscreen" checked>
+                    <label for="allow-offscreen">Allow birds to fly offscreen</label>
+                </div>
+            </section>
+
+            <!-- Mode-Specific: Predator -->
+            <section class="settings-section mode-settings" id="predator-settings">
+                <h3>Predator Settings</h3>
+
+                <div class="control-group">
+                    <label>Fear Radius: <span id="fear-radius-value">150</span></label>
+                    <input type="range" id="fear-radius" min="50" max="400" value="150" step="10">
+                </div>
+
+                <div class="control-group">
+                    <label>Flee Strength: <span id="flee-strength-value">3</span></label>
+                    <input type="range" id="flee-strength" min="1" max="10" value="3" step="0.5">
+                </div>
+            </section>
+
+            <!-- Mode-Specific: Tornado -->
+            <section class="settings-section mode-settings" id="tornado-settings">
+                <h3>Tornado Settings</h3>
+
+                <div class="control-group">
+                    <label>Vortex Strength: <span id="vortex-strength-value">2</span></label>
+                    <input type="range" id="vortex-strength" min="0.5" max="5" value="2" step="0.25">
+                </div>
+
+                <div class="control-group">
+                    <label>Spiral Tightness: <span id="spiral-tightness-value">0.02</span></label>
+                    <input type="range" id="spiral-tightness" min="0.005" max="0.1" value="0.02" step="0.005">
+                </div>
+
+                <div class="control-group">
+                    <label>Vortex Radius: <span id="vortex-radius-value">200</span></label>
+                    <input type="range" id="vortex-radius" min="50" max="500" value="200" step="25">
+                </div>
+            </section>
+
+            <!-- Mode-Specific: Pulse -->
+            <section class="settings-section mode-settings" id="pulse-settings">
+                <h3>Pulse Settings</h3>
+
+                <div class="control-group">
+                    <label>Pulse Frequency: <span id="pulse-frequency-value">0.02</span></label>
+                    <input type="range" id="pulse-frequency" min="0.005" max="0.1" value="0.02" step="0.005">
+                </div>
+
+                <div class="control-group">
+                    <label>Pulse Amplitude: <span id="pulse-amplitude-value">2</span></label>
+                    <input type="range" id="pulse-amplitude" min="0.5" max="5" value="2" step="0.25">
+                </div>
+
+                <div class="control-group">
+                    <label>Wave Speed: <span id="wave-speed-value">3</span></label>
+                    <input type="range" id="wave-speed" min="1" max="10" value="3" step="0.5">
+                </div>
+            </section>
+
+            <!-- Mode-Specific: Abstract -->
+            <section class="settings-section mode-settings" id="abstract-settings">
+                <h3>Abstract Settings</h3>
+
+                <div class="control-group">
+                    <label>Trail Length: <span id="trail-length-value">10</span></label>
+                    <input type="range" id="trail-length" min="0" max="50" value="10" step="1">
+                </div>
+
+                <div class="control-group">
+                    <label>Color Cycle Speed: <span id="color-cycle-value">1</span></label>
+                    <input type="range" id="color-cycle" min="0" max="5" value="1" step="0.25">
+                </div>
+
+                <div class="control-group">
+                    <label>Glow Intensity: <span id="glow-intensity-value">0.5</span></label>
+                    <input type="range" id="glow-intensity" min="0" max="2" value="0.5" step="0.1">
+                </div>
+            </section>
+
+            <!-- Reset Button -->
+            <section class="settings-section">
+                <button id="reset-btn" class="reset-btn">Reset to Defaults</button>
+            </section>
+        </div>
+    </div>
+
+    <script src="murmuration.js"></script>
+</body>
+
+</html>
